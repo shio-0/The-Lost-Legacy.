@@ -5,7 +5,8 @@
 (()=>{const c=document.querySelector('#c'),g=c.getContext('2d'),hint=document.querySelector('#hint'),pad=document.querySelector('#pad'),nub=document.querySelector('#nub');let W,H,on=false,x=1.5,y=1.5,a=0,mx=0,my=0,drag=false,last=0,clue=false,door=false;
 const map=["111111111111","100000000001","102000200001","100000000001","100300000001","100000000001","100020000001","100000000001","100000400001","100000000001","100000000001","111111111111"];
 function size(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio}onresize=size;size();
-function tile(X,Y){return map[Math.floor(Y)]?.[Math.floor(X)]||'1'}function solid(X,Y){let t=tile(X,Y);return t==='4'&&!door?true:t!=='0'}
+function tile(X,Y){return map[Math.floor(Y)]?.[Math.floor(X)]||'1'}
+function solid(X,Y){let t=tile(X,Y);return t==='4'?!door:t!=='0'}
 function frame(){if(!on)return;let h=H*.48;let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#090909');sky.addColorStop(1,'#61472c');g.fillStyle=sky;g.fillRect(0,0,W,h);let fl=g.createLinearGradient(0,h,0,H);fl.addColorStop(0,'#655039');fl.addColorStop(1,'#100d09');g.fillStyle=fl;g.fillRect(0,h,W,H-h);
 for(let i=0;i<W/2;i++){let ra=a+(i/(W/2)-.5)*Math.PI/3,d=0,t='1';while(d<16){d+=.025;let X=x+Math.cos(ra)*d,Y=y+Math.sin(ra)*d;if(solid(X,Y)){t=tile(X,Y);break}}let z=d*Math.cos(ra-a),hh=Math.min(H,H*.9/(z+.12)),v=Math.max(.12,1-z/9),col=t==='4'?[170,126,65]:t==='3'?[125,95,57]:t==='2'?[145,113,70]:[128,104,75];g.fillStyle=`rgb(${col.map(n=>Math.floor(n*v)).join(',')})`;g.fillRect(i*2,(H-hh)/2,2,hh)}
 requestAnimationFrame(frame)}
