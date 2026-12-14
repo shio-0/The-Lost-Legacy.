@@ -7,9 +7,60 @@ const map=["111111111111","100000000001","102000200001","100000000001","10030000
 function size(){W=c.width=innerWidth*devicePixelRatio;H=c.height=innerHeight*devicePixelRatio}onresize=size;size();
 function tile(X,Y){return map[Math.floor(Y)]?.[Math.floor(X)]||'1'}
 function solid(X,Y){let t=tile(X,Y);return t==='4'?!door:t!=='0'}
-function frame(){if(!on)return;let h=H*.48;let sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#090909');sky.addColorStop(1,'#61472c');g.fillStyle=sky;g.fillRect(0,0,W,h);let fl=g.createLinearGradient(0,h,0,H);fl.addColorStop(0,'#655039');fl.addColorStop(1,'#100d09');g.fillStyle=fl;g.fillRect(0,h,W,H-h);
-for(let i=0;i<W/2;i++){let ra=a+(i/(W/2)-.5)*Math.PI/3,d=0,t='1';while(d<16){d+=.025;let X=x+Math.cos(ra)*d,Y=y+Math.sin(ra)*d;if(solid(X,Y)){t=tile(X,Y);break}}let z=d*Math.cos(ra-a),hh=Math.min(H,H*.9/(z+.12)),v=Math.max(.12,1-z/9),col=t==='4'?[170,126,65]:t==='3'?[125,95,57]:t==='2'?[145,113,70]:[128,104,75];g.fillStyle=`rgb(${col.map(n=>Math.floor(n*v)).join(',')})`;g.fillRect(i*2,(H-hh)/2,2,hh)}
-requestAnimationFrame(frame)}
+function frame(){
+ if(!on)return;
+
+ const sky=g.createLinearGradient(0,0,0,H*.52);
+ sky.addColorStop(0,'#090b10');
+ sky.addColorStop(1,'#765334');
+ g.fillStyle=sky;
+ g.fillRect(0,0,W,H*.52);
+
+ const floor=g.createLinearGradient(0,H*.48,0,H);
+ floor.addColorStop(0,'#65503a');
+ floor.addColorStop(1,'#17100b');
+ g.fillStyle=floor;
+ g.fillRect(0,H*.48,W,H*.52);
+
+ const rays=Math.ceil(W/2);
+ for(let i=0;i<rays;i++){
+   const camera=(i/rays-.5);
+   const angle=a+camera*Math.PI/2.8;
+   let d=0;
+   let wall='1';
+
+   while(d<18){
+     d+=.025;
+     const px=x+Math.cos(angle)*d;
+     const py=y+Math.sin(angle)*d;
+     if(solid(px,py)){
+       wall=tile(px,py);
+       break;
+     }
+   }
+
+   const depth=Math.max(.1,d*Math.cos(angle-a));
+   const height=Math.min(H,H*.85/depth);
+   const shade=Math.max(.18,1-depth/13);
+   const palette={
+     '1':[150,119,83],
+     '2':[190,151,99],
+     '3':[111,83,54],
+     '4':[190,145,76]
+   };
+   const rgb=palette[wall]||palette['1'];
+   g.fillStyle=`rgb(${rgb.map(v=>Math.floor(v*shade)).join(',')})`;
+   const px=i*W/rays;
+   g.fillRect(px,(H-height)/2,W/rays+1,height);
+
+   if(wall==='2' && height>20){
+     g.fillStyle=`rgba(35,20,10,${shade*.35})`;
+     g.fillRect(px,(H-height)/2+height*.3,W/rays+1,2);
+     g.fillRect(px,(H-height)/2+height*.7,W/rays+1,2);
+   }
+ }
+ requestAnimationFrame(frame);
+}
 function move(){if(!on)return;let dx=(Math.cos(a)*-my+Math.cos(a+Math.PI/2)*mx)*.045,dy=(Math.sin(a)*-my+Math.sin(a+Math.PI/2)*mx)*.045;if(!solid(x+dx*2,y))x+=dx;if(!solid(x,y+dy*2))y+=dy;requestAnimationFrame(move)}
 document.querySelector('#begin').onclick=()=>{on=true;document.querySelector('#start').style.display='none';frame();move()};
 function stick(e){let r=pad.getBoundingClientRect(),px=e.clientX-r.left-r.width/2,py=e.clientY-r.top-r.height/2,L=Math.hypot(px,py),s=Math.min(1,L/42);mx=L?px/L*s:0;my=L?py/L*s:0;nub.style.transform=`translate(${mx*35}px,${my*35}px)`}
